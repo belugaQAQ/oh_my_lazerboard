@@ -1,0 +1,17 @@
+# Build results
+bin/
+obj/
+TestResults/
+
+# Visual Studio / JetBrains / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

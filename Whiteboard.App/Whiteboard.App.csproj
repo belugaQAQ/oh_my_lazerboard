@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ppy.osu.Framework" Version="2026.1124.0" />
+    <PackageReference Include="ppy.osu.Game.Resources" Version="2026.1126.0" />
+  </ItemGroup>
+</Project>
