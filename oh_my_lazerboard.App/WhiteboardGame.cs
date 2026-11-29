@@ -111,16 +111,39 @@ namespace Whiteboard.App
 
         private void initialiseFonts()
         {
-            AddFont(Resources, @"Fonts/Torus/Torus-Regular");
-            AddFont(Resources, @"Fonts/Torus/Torus-SemiBold");
-            AddFont(Resources, @"Fonts/Torus/Torus-Bold");
+            var chillFontStore = new FontStore(
+                Host.Renderer,
+                scaleAdjust: 30f,
+                minFilterMode: osu.Framework.Graphics.Textures.TextureFilteringMode.Linear);
 
-            AddFont(Resources, @"Fonts/Torus-Alternate/Torus-Alternate-Regular");
-            AddFont(Resources, @"Fonts/Torus-Alternate/Torus-Alternate-SemiBold");
-            AddFont(Resources, @"Fonts/Torus-Alternate/Torus-Alternate-Bold");
+            addEmbeddedFont(chillFontStore, "ChillRoundF-Regular", "ChillRoundFRegular.ttf");
+            addEmbeddedFont(chillFontStore, "ChillRoundF-Bold", "ChillRoundFBold.ttf");
+            Fonts.AddStore(chillFontStore);
 
             AddFont(Resources, @"Fonts/Noto/Noto-Basic");
             AddFont(Resources, @"Fonts/Noto/Noto-CJK-Basic");
+        }
+
+        private static void addEmbeddedFont(FontStore targetStore, string fontName, string fileName)
+        {
+            System.Reflection.Assembly assembly = typeof(WhiteboardGame).Assembly;
+            string? resourceName = null;
+
+            foreach (string candidate in assembly.GetManifestResourceNames())
+            {
+                if (candidate.EndsWith(fileName, System.StringComparison.Ordinal))
+                {
+                    resourceName = candidate;
+                    break;
+                }
+            }
+
+            if (resourceName == null)
+                return;
+
+            using System.IO.Stream? stream = assembly.GetManifestResourceStream(resourceName);
+            if (stream != null)
+                targetStore.AddTextureSource(new TrueTypeGlyphStore(fontName, stream, renderEmSize: 36f));
         }
 
         protected override bool OnKeyDown(KeyDownEvent e)
@@ -143,6 +166,24 @@ namespace Whiteboard.App
                     case Key.N:
                         diagnostics.LogEvent("Shortcut", "Ctrl+N AddSlide");
                         document.AddSlide();
+                        return true;
+
+                    case Key.Number0:
+                    case Key.Keypad0:
+                        canvasContainer.ResetView();
+                        diagnostics.LogEvent("Shortcut", "Ctrl+0 ResetView");
+                        return true;
+
+                    case Key.Plus:
+                    case Key.KeypadPlus:
+                        canvasContainer.ZoomIn();
+                        diagnostics.LogEvent("Shortcut", "Ctrl++ ZoomIn");
+                        return true;
+
+                    case Key.Minus:
+                    case Key.KeypadMinus:
+                        canvasContainer.ZoomOut();
+                        diagnostics.LogEvent("Shortcut", "Ctrl+- ZoomOut");
                         return true;
                 }
             }

@@ -83,7 +83,7 @@ namespace Whiteboard.App.UI
                     Padding = new MarginPadding { Left = 4 },
                     Children =
                     [
-                        drawerButton = new LazerToolbarButton(FontAwesome.Solid.LayerGroup, "Slides", width: 102f)
+                        drawerButton = new LazerToolbarButton(FontAwesome.Solid.LayerGroup, "页面", width: 92f)
                         {
                             Action = () => drawerOpen.Toggle()
                         },

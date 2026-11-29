@@ -68,6 +68,10 @@ namespace Whiteboard.App.Canvas
 
         public IReadOnlyList<StrokeData> SelectedStrokes => selectedStrokes;
 
+        internal Func<TouchDownEvent, bool>? OnTouchDownIntercept { get; set; }
+        internal Action<TouchMoveEvent>? OnTouchMoveIntercept { get; set; }
+        internal Action<TouchUpEvent>? OnTouchUpIntercept { get; set; }
+
         public SlideCanvas()
         {
             Size = SLIDE_SIZE;
@@ -79,12 +83,19 @@ namespace Whiteboard.App.Canvas
                 strokeBuffer = new BufferedContainer(cachedFrameBuffer: true)
                 {
                     RelativeSizeAxes = Axes.Both,
+                    RedrawOnScale = false,
                     BackgroundColour = Colour4.Transparent,
                     Child = strokeLayer = new Container<DrawableStroke> { RelativeSizeAxes = Axes.Both }
                 },
                 previewLayer = new Container<DrawableStroke> { RelativeSizeAxes = Axes.Both },
                 selectionOverlay = new SelectionOverlay()
             ];
+        }
+
+        public void UpdateViewportZoom(float zoom)
+        {
+            float fbScale = zoom > 1.5f ? 1.5f / zoom : 1f;
+            strokeBuffer.FrameBufferScale = new Vector2(fbScale);
         }
 
         [BackgroundDependencyLoader]
@@ -212,8 +223,38 @@ namespace Whiteboard.App.Canvas
 
         #region Native Multi-Touch Input
 
+        public void CancelActiveTouchSessions()
+        {
+            foreach (ActiveDrawSession session in touchDrawSessions.Values)
+                previewLayer.Remove(session.Preview, true);
+
+            touchDrawSessions.Clear();
+
+            bool restoredEraser = false;
+            foreach (HashSet<StrokeData> eraseSet in touchEraseSessions.Values)
+            {
+                foreach (StrokeData stroke in eraseSet)
+                {
+                    if (strokeDrawables.TryGetValue(stroke, out DrawableStroke? drawable))
+                    {
+                        drawable.Alpha = 1f;
+                        restoredEraser = true;
+                    }
+                }
+            }
+
+            if (restoredEraser)
+                requestBufferRedraw();
+
+            touchEraseSessions.Clear();
+            primarySelectTouch = null;
+        }
+
         protected override bool OnTouchDown(TouchDownEvent e)
         {
+            if (OnTouchDownIntercept?.Invoke(e) == true)
+                return true;
+
             if (boundSlide == null)
                 return false;
 
@@ -246,6 +287,11 @@ namespace Whiteboard.App.Canvas
 
         protected override void OnTouchMove(TouchMoveEvent e)
         {
+            OnTouchMoveIntercept?.Invoke(e);
+
+            if (touchDrawSessions.Count == 0 && touchEraseSessions.Count == 0 && primarySelectTouch == null)
+                return;
+
             Vector2 localPos = ToLocalSpace(e.ScreenSpaceTouch.Position);
 
             if (touchDrawSessions.TryGetValue(e.Touch.Source, out ActiveDrawSession? session))
@@ -266,6 +312,8 @@ namespace Whiteboard.App.Canvas
 
         protected override void OnTouchUp(TouchUpEvent e)
         {
+            OnTouchUpIntercept?.Invoke(e);
+
             if (touchDrawSessions.Remove(e.Touch.Source, out ActiveDrawSession? session))
             {
                 finishDrawSession(session);
@@ -292,6 +340,9 @@ namespace Whiteboard.App.Canvas
         protected override bool OnMouseDown(MouseDownEvent e)
         {
             if (e.CurrentState.Mouse.LastSource is ISourcedFromTouch)
+                return false;
+
+            if (e.CurrentState.Keyboard.Keys.IsPressed(Key.Space))
                 return false;
 
             if (e.Button != MouseButton.Left || boundSlide == null)
@@ -421,11 +472,11 @@ namespace Whiteboard.App.Canvas
                 modeledPoints = new List<ModeledStrokePoint> { first };
 
                 if (useNib)
-                    initialRadii = StrokeData.ComputeNibRadiiFromModeledPoints(modeledPoints, radius, applyFullEndTaper: true);
+                    initialRadii = StrokeData.ComputeNibRadiiFromModeledPoints(modeledPoints, radius, applyFullEndTaper: false);
             }
             else if (useNib)
             {
-                initialRadii = StrokeData.ComputeNibRadii(rawSamples, radius, applyFullEndTaper: true);
+                initialRadii = StrokeData.ComputeNibRadii(rawSamples, radius, applyFullEndTaper: false);
             }
 
             var data = new StrokeData([startPos], toolState.Colour.Value, radius, opacity, isHighlighter, initialRadii, useNib);

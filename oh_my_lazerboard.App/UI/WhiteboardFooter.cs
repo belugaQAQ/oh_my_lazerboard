@@ -87,19 +87,19 @@ namespace Whiteboard.App.UI
                     Spacing = new Vector2(7, 0),
                     Children =
                     [
-                        selectButton = new FooterToolButton(FontAwesome.Solid.MousePointer, "Select", Colour4.FromHex("#FFAA22"))
+                        selectButton = new FooterToolButton(FontAwesome.Solid.MousePointer, "选择", Colour4.FromHex("#FFAA22"))
                         {
                             Action = () => toolState.ActiveTool.Value = WhiteboardTool.Select
                         },
-                        penButton = new FooterToolButton(FontAwesome.Solid.Pen, "Pen", Colour4.FromHex("#FF66AA"))
+                        penButton = new FooterToolButton(FontAwesome.Solid.Pen, "画笔", Colour4.FromHex("#FF66AA"))
                         {
                             Action = () => toolState.ActiveTool.Value = WhiteboardTool.Pen
                         },
-                        highlighterButton = new FooterToolButton(FontAwesome.Solid.Highlighter, "Marker", Colour4.FromHex("#88DA20"))
+                        highlighterButton = new FooterToolButton(FontAwesome.Solid.Highlighter, "荧光笔", Colour4.FromHex("#88DA20"))
                         {
                             Action = () => toolState.ActiveTool.Value = WhiteboardTool.Highlighter
                         },
-                        eraserButton = new FooterToolButton(FontAwesome.Solid.Eraser, "Eraser", Colour4.FromHex("#44AADD"))
+                        eraserButton = new FooterToolButton(FontAwesome.Solid.Eraser, "橡皮", Colour4.FromHex("#44AADD"))
                         {
                             Action = () => toolState.ActiveTool.Value = WhiteboardTool.Eraser
                         }
@@ -131,15 +131,15 @@ namespace Whiteboard.App.UI
                     Spacing = new Vector2(8, 0),
                     Children =
                     [
-                        nibButton = new LazerShearedButton(FontAwesome.Solid.FeatherAlt, "Nib", width: 88f)
+                        nibButton = new LazerShearedButton(FontAwesome.Solid.FeatherAlt, "笔锋", width: 92f)
                         {
                             Action = () => toolState.NibEnabled.Toggle()
                         },
-                        smoothButton = new LazerShearedButton(FontAwesome.Solid.WaveSquare, "Smooth", width: 112f)
+                        smoothButton = new LazerShearedButton(FontAwesome.Solid.WaveSquare, "平滑", width: 96f)
                         {
                             Action = () => toolState.SmoothingEnabled.Toggle()
                         },
-                        clearButton = new LazerShearedButton(FontAwesome.Solid.Broom, "Clear", width: 98f)
+                        clearButton = new LazerShearedButton(FontAwesome.Solid.Broom, "清空", width: 92f)
                         {
                             AccentDarkerColour = Colour4.FromHex("#8C2237"),
                             AccentLighterColour = Colour4.FromHex("#E5536B"),

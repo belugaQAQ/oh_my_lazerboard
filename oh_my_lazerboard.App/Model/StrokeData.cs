@@ -115,7 +115,8 @@ namespace Whiteboard.App.Model
 
             if (count == 1)
             {
-                result.Add(Math.Max(0.6f, baseRadius * 0.85f));
+                float singleScale = applyFullEndTaper ? 0.75f : 0.45f;
+                result.Add(Math.Max(0.6f, baseRadius * singleScale));
                 return result;
             }
 
@@ -194,24 +195,56 @@ namespace Whiteboard.App.Model
 
             if (count == 1)
             {
-                result.Add(Math.Max(0.6f, baseRadius * 0.85f));
+                float singleScale = applyFullEndTaper ? 0.75f : 0.45f;
+                result.Add(Math.Max(0.6f, baseRadius * singleScale));
                 return result;
             }
 
             var cumLen = new float[count];
-            var speedScales = new float[count];
+            var segLen = new float[count];
+            var rawSpeed = new float[count];
 
             for (int i = 0; i < count; i++)
             {
                 if (i > 0)
-                    cumLen[i] = cumLen[i - 1] + Vector2.Distance(points[i].Position, points[i - 1].Position);
+                {
+                    segLen[i] = Vector2.Distance(points[i].Position, points[i - 1].Position);
+                    cumLen[i] = cumLen[i - 1] + segLen[i];
+                }
 
-                float speedT = Math.Clamp(points[i].Velocity.Length / 1800f, 0f, 1f);
-                speedScales[i] = lerp(1.18f, 0.40f, smoothstep(speedT));
+                rawSpeed[i] = points[i].Velocity.Length;
             }
 
-            // Use initial movement velocity scale for point 0 so start radius doesn't spike at v=0.
-            speedScales[0] = speedScales[1];
+            // Use initial movement velocity for point 0 so start radius doesn't spike at v=0.
+            rawSpeed[0] = rawSpeed[1];
+
+            // Zero-phase (forward + backward) arc-length EMA smooths out transient velocity zeroes
+            // at sharp directional reversals so tight corners don't bulge into circular blobs.
+            float smoothLen = Math.Max(baseRadius * 4.5f, 32f);
+            var fwdSpeed = new float[count];
+            var bwdSpeed = new float[count];
+
+            fwdSpeed[0] = rawSpeed[0];
+            for (int i = 1; i < count; i++)
+            {
+                float alpha = 1f - MathF.Exp(-segLen[i] / smoothLen);
+                fwdSpeed[i] = lerp(fwdSpeed[i - 1], rawSpeed[i], alpha);
+            }
+
+            bwdSpeed[count - 1] = rawSpeed[count - 1];
+            for (int i = count - 2; i >= 0; i--)
+            {
+                float alpha = 1f - MathF.Exp(-segLen[i + 1] / smoothLen);
+                bwdSpeed[i] = lerp(bwdSpeed[i + 1], rawSpeed[i], alpha);
+            }
+
+            var speedScales = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float smoothedSpeed = 0.5f * (fwdSpeed[i] + bwdSpeed[i]);
+                float speedT = Math.Clamp(smoothedSpeed / 1800f, 0f, 1f);
+                speedScales[i] = lerp(1.18f, 0.40f, smoothstep(speedT));
+            }
 
             float totalLen = cumLen[count - 1];
             float startLen = Math.Min(totalLen * 0.25f, Math.Max(baseRadius * 3.5f, 22f));
@@ -220,6 +253,7 @@ namespace Whiteboard.App.Model
                 : Math.Min(totalLen * 0.22f, Math.Max(baseRadius * 3.0f, 24f));
 
             float minRadius = Math.Max(0.6f, baseRadius * 0.08f);
+            var radii = new float[count];
 
             for (int i = 0; i < count; i++)
             {
@@ -235,9 +269,19 @@ namespace Whiteboard.App.Model
                     ? lerp(endMin, 1.0f, smoothstep(Math.Clamp(distFromEnd / endLen, 0f, 1f)))
                     : 1.0f;
 
-                float r = baseRadius * speedScales[i] * startTaper * endTaper;
-                result.Add(Math.Max(minRadius, r));
+                radii[i] = Math.Max(minRadius, baseRadius * speedScales[i] * startTaper * endTaper);
             }
+
+            // Cap spatial radius change rate (|dr/ds| <= 0.25) to prevent localized corner bulges.
+            const float max_radius_slope = 0.25f;
+            for (int i = 1; i < count; i++)
+                radii[i] = Math.Min(radii[i], radii[i - 1] + max_radius_slope * segLen[i]);
+
+            for (int i = count - 2; i >= 0; i--)
+                radii[i] = Math.Min(radii[i], radii[i + 1] + max_radius_slope * segLen[i + 1]);
+
+            for (int i = 0; i < count; i++)
+                result.Add(Math.Max(minRadius, radii[i]));
 
             return result;
         }

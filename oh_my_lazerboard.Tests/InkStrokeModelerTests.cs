@@ -143,5 +143,52 @@ namespace Whiteboard.Tests
             Assert.That(radii[^1], Is.LessThanOrEqualTo(radii[^2] + 0.05f));
             Assert.That(radii[^2], Is.LessThanOrEqualTo(radii[^3] + 0.05f));
         }
+
+        [Test]
+        public void TestSharpCornerDoesNotFormBlob()
+        {
+            var modeler = new InkStrokeModeler();
+            var points = new List<ModeledStrokePoint>
+            {
+                modeler.Start(Vector2.Zero, 0.0)
+            };
+
+            double t = 0.0;
+            // Fast stroke down-right to a sharp V corner at (120, 220)
+            for (int i = 1; i <= 8; i++)
+            {
+                t += 0.012;
+                points.AddRange(modeler.Update(new Vector2(i * 15f, i * 27.5f), t));
+            }
+
+            // Sharp turn up-right to (240, 20)
+            for (int i = 1; i <= 8; i++)
+            {
+                t += 0.012;
+                points.AddRange(modeler.Update(new Vector2(120f + i * 15f, 220f - i * 25f), t));
+            }
+
+            points.AddRange(modeler.EndStroke());
+
+            List<float> radii = StrokeData.ComputeNibRadiiFromModeledPoints(points, 10f, applyFullEndTaper: true);
+
+            // Find the corner apex (maximum Y)
+            int cornerIdx = 0;
+            for (int i = 1; i < points.Count; i++)
+            {
+                if (points[i].Position.Y > points[cornerIdx].Position.Y)
+                    cornerIdx = i;
+            }
+
+            // Check maximum radius gradient across the whole stroke never bulges abruptly
+            for (int i = 1; i < points.Count; i++)
+            {
+                float ds = Vector2.Distance(points[i].Position, points[i - 1].Position);
+                Assert.That(Math.Abs(radii[i] - radii[i - 1]), Is.LessThanOrEqualTo(0.30f * ds + 0.05f));
+            }
+
+            int stemIdx = Math.Max(1, cornerIdx / 2);
+            Assert.That(radii[cornerIdx], Is.LessThanOrEqualTo(radii[stemIdx] * 1.35f));
+        }
     }
 }

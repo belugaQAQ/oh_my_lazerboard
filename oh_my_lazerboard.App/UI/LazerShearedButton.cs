@@ -52,7 +52,7 @@ namespace Whiteboard.App.UI
                 Anchor = Anchor.Centre,
                 Origin = Anchor.Centre,
                 Direction = FillDirection.Horizontal,
-                Spacing = new Vector2(7, 0)
+                Spacing = new Vector2(6, 0)
             };
 
             if (icon.HasValue)
@@ -60,7 +60,7 @@ namespace Whiteboard.App.UI
                 flow.Add(iconSprite = new SpriteIcon
                 {
                     Icon = icon.Value,
-                    Size = new Vector2(15),
+                    Size = new Vector2(17f),
                     Anchor = Anchor.CentreLeft,
                     Origin = Anchor.CentreLeft
                 });
@@ -71,7 +71,7 @@ namespace Whiteboard.App.UI
                 flow.Add(labelText = new SpriteText
                 {
                     Text = label,
-                    Font = WhiteboardFont.TorusAlternate(16, "SemiBold"),
+                    Font = WhiteboardFont.TorusAlternate(14.5f, "SemiBold"),
                     Anchor = Anchor.CentreLeft,
                     Origin = Anchor.CentreLeft
                 });

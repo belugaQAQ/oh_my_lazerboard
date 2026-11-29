@@ -123,5 +123,37 @@ namespace Whiteboard.Tests
             Assert.That(radii.Count, Is.EqualTo(1));
             Assert.That(radii[0], Is.GreaterThan(0f));
         }
+
+        [Test]
+        public void TestPenDownPreviewDoesNotShrinkOnFirstMove()
+        {
+            const float base_radius = 12f;
+
+            var singleRaw = new List<StrokeSample> { new StrokeSample(Vector2.Zero, 0.0) };
+            var movedRaw = new List<StrokeSample>
+            {
+                new StrokeSample(Vector2.Zero, 0.0),
+                new StrokeSample(new Vector2(8f, 0f), 16.0)
+            };
+
+            List<float> rawDown = StrokeData.ComputeNibRadii(singleRaw, base_radius, applyFullEndTaper: false);
+            List<float> rawMove = StrokeData.ComputeNibRadii(movedRaw, base_radius, applyFullEndTaper: false);
+
+            Assert.That(rawDown[0], Is.LessThanOrEqualTo(base_radius * 0.50f));
+            Assert.That(rawMove[0], Is.GreaterThanOrEqualTo(rawDown[0] * 0.75f));
+
+            var singleModeled = new List<ModeledStrokePoint> { new ModeledStrokePoint(Vector2.Zero, Vector2.Zero, 0.0) };
+            var movedModeled = new List<ModeledStrokePoint>
+            {
+                new ModeledStrokePoint(Vector2.Zero, Vector2.Zero, 0.0),
+                new ModeledStrokePoint(new Vector2(8f, 0f), new Vector2(500f, 0f), 0.016)
+            };
+
+            List<float> modeledDown = StrokeData.ComputeNibRadiiFromModeledPoints(singleModeled, base_radius, applyFullEndTaper: false);
+            List<float> modeledMove = StrokeData.ComputeNibRadiiFromModeledPoints(movedModeled, base_radius, applyFullEndTaper: false);
+
+            Assert.That(modeledDown[0], Is.LessThanOrEqualTo(base_radius * 0.50f));
+            Assert.That(modeledMove[0], Is.GreaterThanOrEqualTo(modeledDown[0] * 0.75f));
+        }
     }
 }

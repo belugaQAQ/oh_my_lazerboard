@@ -11,9 +11,16 @@ namespace Whiteboard.App.Theme
         public static readonly Vector2 SHEAR = new Vector2(0.2f, 0);
 
         public static FontUsage Torus(float size = 16, string weight = "Regular")
-            => new FontUsage("Torus", size, weight);
+            => Default(size, isBoldWeight(weight));
 
         public static FontUsage TorusAlternate(float size = 16, string weight = "Regular")
-            => new FontUsage("Torus-Alternate", size, weight);
+            => Default(size, isBoldWeight(weight));
+
+        public static FontUsage Default(float size = 16, bool bold = false)
+            => new FontUsage("ChillRoundF", size, bold ? "Bold" : "Regular");
+
+        private static bool isBoldWeight(string weight)
+            => string.Equals(weight, "Bold", System.StringComparison.OrdinalIgnoreCase)
+               || string.Equals(weight, "SemiBold", System.StringComparison.OrdinalIgnoreCase);
     }
 }
