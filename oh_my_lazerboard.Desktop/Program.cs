@@ -10,7 +10,7 @@ namespace Whiteboard.Desktop
         [STAThread]
         public static void Main(string[] args)
         {
-            using GameHost host = Host.GetSuitableDesktopHost("Whiteboard");
+            using GameHost host = Host.GetSuitableDesktopHost("oh_my_lazerboard");
             host.Run(new WhiteboardGame());
         }
     }

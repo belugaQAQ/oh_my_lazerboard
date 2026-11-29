@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Library</OutputType>
+    <RootNamespace>Whiteboard.App</RootNamespace>
+    <AssemblyName>oh_my_lazerboard.App</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="ppy.osu.Framework" Version="2026.1124.0" />

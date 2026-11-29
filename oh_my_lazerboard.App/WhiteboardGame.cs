@@ -58,7 +58,7 @@ namespace Whiteboard.App
         private void load()
         {
             if (Host.Window != null)
-                Host.Window.Title = "Whiteboard";
+                Host.Window.Title = "oh_my_lazerboard";
 
             diagnostics.Initialize(Host);
 

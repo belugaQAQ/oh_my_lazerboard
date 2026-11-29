@@ -2,10 +2,12 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>Whiteboard</AssemblyName>
+    <RootNamespace>Whiteboard.Desktop</RootNamespace>
+    <AssemblyName>oh_my_lazerboard</AssemblyName>
+    <Product>oh_my_lazerboard</Product>
     <StartupObject>Whiteboard.Desktop.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Whiteboard.App\Whiteboard.App.csproj" />
+    <ProjectReference Include="..\oh_my_lazerboard.App\oh_my_lazerboard.App.csproj" />
   </ItemGroup>
 </Project>

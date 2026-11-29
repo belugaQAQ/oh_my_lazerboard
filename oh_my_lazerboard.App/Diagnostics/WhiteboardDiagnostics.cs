@@ -16,7 +16,7 @@ namespace Whiteboard.App.Diagnostics
     /// <summary>
     /// Diagnostic event logger and background watchdog that detects update-thread hitches,
     /// UI freezes, memory growth, and unhandled exceptions, writing a persistent log to
-    /// <c>%APPDATA%\Whiteboard\logs\whiteboard-diag.log</c>.
+    /// <c>%APPDATA%\oh_my_lazerboard\logs\oh_my_lazerboard-diag.log</c>.
     /// </summary>
     public partial class WhiteboardDiagnostics : Component
     {
@@ -75,10 +75,10 @@ namespace Whiteboard.App.Diagnostics
                 {
                     string directory = gameHost != null
                         ? gameHost.Storage.GetFullPath("logs", true)
-                        : Path.Combine(Path.GetTempPath(), "Whiteboard", "logs");
+                        : Path.Combine(Path.GetTempPath(), "oh_my_lazerboard", "logs");
 
                     Directory.CreateDirectory(directory);
-                    LogFilePath = Path.Combine(directory, "whiteboard-diag.log");
+                    LogFilePath = Path.Combine(directory, "oh_my_lazerboard-diag.log");
 
                     var stream = new FileStream(LogFilePath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
                     writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false))
@@ -88,7 +88,7 @@ namespace Whiteboard.App.Diagnostics
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, "Failed to initialize whiteboard-diag.log");
+                    Logger.Error(ex, "Failed to initialize oh_my_lazerboard-diag.log");
                 }
 
                 try
@@ -113,7 +113,7 @@ namespace Whiteboard.App.Diagnostics
                 AppDomain.CurrentDomain.UnhandledException += onUnhandledException;
                 TaskScheduler.UnobservedTaskException += onUnobservedTaskException;
 
-                writeLineLocked("Session", $"=== Whiteboard diagnostics started (PID={Environment.ProcessId}, OS={Environment.OSVersion}) ===");
+                writeLineLocked("Session", $"=== oh_my_lazerboard diagnostics started (PID={Environment.ProcessId}, OS={Environment.OSVersion}) ===");
 
                 watchdogThread = new Thread(watchdogLoop)
                 {
@@ -374,7 +374,7 @@ namespace Whiteboard.App.Diagnostics
 
             lock (fileLock)
             {
-                writeLineLocked("Session", "=== Whiteboard diagnostics ended ===");
+                writeLineLocked("Session", "=== oh_my_lazerboard diagnostics ended ===");
                 writer?.Dispose();
                 writer = null;
             }

@@ -3,6 +3,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <RootNamespace>Whiteboard.Tests</RootNamespace>
+    <AssemblyName>oh_my_lazerboard.Tests</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
@@ -10,6 +12,6 @@
     <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Whiteboard.App\Whiteboard.App.csproj" />
+    <ProjectReference Include="..\oh_my_lazerboard.App\oh_my_lazerboard.App.csproj" />
   </ItemGroup>
 </Project>
