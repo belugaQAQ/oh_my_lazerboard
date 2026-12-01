@@ -26,7 +26,12 @@ namespace Whiteboard.App.UI
         [Resolved(canBeNull: true)]
         private WhiteboardUISounds? uiSounds { get; set; }
 
+        private static int openCount;
+
+        public static bool HasOpenPopover => openCount > 0;
+
         private bool wasOpened;
+        private bool isCountedOpen;
 
         public ColourPickerPopover(Bindable<Colour4> targetColour)
         {
@@ -67,6 +72,12 @@ namespace Whiteboard.App.UI
 
             uiSounds?.PlayPopIn();
             wasOpened = true;
+
+            if (!isCountedOpen)
+            {
+                isCountedOpen = true;
+                openCount++;
+            }
         }
 
         protected override void PopOut()
@@ -76,6 +87,23 @@ namespace Whiteboard.App.UI
 
             if (wasOpened)
                 uiSounds?.PlayPopOut();
+
+            if (isCountedOpen)
+            {
+                isCountedOpen = false;
+                openCount = System.Math.Max(0, openCount - 1);
+            }
+        }
+
+        protected override void Dispose(bool isDisposing)
+        {
+            if (isCountedOpen)
+            {
+                isCountedOpen = false;
+                openCount = System.Math.Max(0, openCount - 1);
+            }
+
+            base.Dispose(isDisposing);
         }
 
         private partial class WhiteboardColourPicker : ColourPicker

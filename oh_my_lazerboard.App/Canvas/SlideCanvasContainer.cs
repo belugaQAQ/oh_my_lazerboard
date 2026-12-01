@@ -35,8 +35,13 @@ namespace Whiteboard.App.Canvas
         [Resolved]
         private WhiteboardColourProvider colours { get; set; } = null!;
 
+        [Resolved]
+        private WhiteboardToolState toolState { get; set; } = null!;
+
         [Resolved(canBeNull: true)]
         private WhiteboardDiagnostics? diagnostics { get; set; }
+
+        public Func<Vector2, bool>? IsTouchBlockedByOverlay { get; set; }
 
         private readonly Container viewportStage;
         private readonly Container paperTransform;
@@ -107,6 +112,7 @@ namespace Whiteboard.App.Canvas
             Canvas.OnTouchDownIntercept = handleTouchDown;
             Canvas.OnTouchMoveIntercept = handleTouchMove;
             Canvas.OnTouchUpIntercept = handleTouchUp;
+            Canvas.IsTouchBlockedByOverlay = isCanvasTouchBlocked;
         }
 
         [BackgroundDependencyLoader]
@@ -126,6 +132,8 @@ namespace Whiteboard.App.Canvas
 
             currentSlideIndex = document.CurrentSlideIndex.GetBoundCopy();
             currentSlideIndex.BindValueChanged(_ => ResetView());
+
+            toolState.MultiTouchEnabled.BindValueChanged(_ => resetTouchPinchState());
         }
 
         public void ZoomIn()
@@ -231,8 +239,24 @@ namespace Whiteboard.App.Canvas
             base.OnMouseUp(e);
         }
 
+        private bool isCanvasTouchBlocked(Vector2 screenSpacePos)
+            => !viewportStage.ReceivePositionalInputAt(screenSpacePos)
+               || zoomHud.ReceivePositionalInputAt(screenSpacePos)
+               || IsTouchBlockedByOverlay?.Invoke(screenSpacePos) == true;
+
+        private void resetTouchPinchState()
+        {
+            activeTouches.Clear();
+            isPinching = false;
+            pinchTouchA = null;
+            pinchTouchB = null;
+        }
+
         protected override bool OnTouchDown(TouchDownEvent e)
         {
+            if (isCanvasTouchBlocked(e.ScreenSpaceTouchDownPosition) || toolState.MultiTouchEnabled.Value)
+                return false;
+
             handleTouchDown(e);
             return true;
         }
@@ -249,6 +273,9 @@ namespace Whiteboard.App.Canvas
 
         private bool handleTouchDown(TouchDownEvent e)
         {
+            if (toolState.MultiTouchEnabled.Value)
+                return false;
+
             activeTouches[e.Touch.Source] = e.ScreenSpaceTouchDownPosition;
 
             if (activeTouches.Count >= 2)

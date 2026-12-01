@@ -106,6 +106,10 @@ namespace Whiteboard.App
                 }
             ];
 
+            canvasContainer.IsTouchBlockedByOverlay = screenSpacePos =>
+                ColourPickerPopover.HasOpenPopover ||
+                (slideDrawer.State.Value == Visibility.Visible && slideDrawer.ReceivePositionalInputAt(screenSpacePos));
+
             diagnostics.LogEvent("Lifecycle", $"Startup complete; log={diagnostics.LogFilePath}");
         }
 

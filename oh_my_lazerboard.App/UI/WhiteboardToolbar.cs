@@ -46,6 +46,7 @@ namespace Whiteboard.App.UI
         private readonly LazerToolbarButton deleteButton;
         private readonly LazerToolbarButton undoButton;
         private readonly LazerToolbarButton redoButton;
+        private readonly LazerToolbarButton multiTouchButton;
         private readonly LazerToolbarButton boardToggleButton;
         private IBindable<int> themeHue = null!;
         private int lastClockSecond = -1;
@@ -149,6 +150,14 @@ namespace Whiteboard.App.UI
                                 history.Redo();
                             }
                         },
+                        multiTouchButton = new LazerToolbarButton(FontAwesome.Solid.HandPaper, "多指书写", width: 104f)
+                        {
+                            Action = () =>
+                            {
+                                toolState.MultiTouchEnabled.Toggle();
+                                diagnostics?.LogEvent("Toolbar", $"MultiTouch={toolState.MultiTouchEnabled.Value}");
+                            }
+                        },
                         boardToggleButton = new LazerToolbarButton(FontAwesome.Solid.Adjust)
                         {
                             Action = () =>
@@ -191,6 +200,7 @@ namespace Whiteboard.App.UI
             }, true);
 
             drawerButton.IsActive.BindTo(drawerOpen);
+            multiTouchButton.IsActive.BindTo(toolState.MultiTouchEnabled);
             boardToggleButton.IsActive.BindTo(toolState.DarkBoardMode);
             undoButton.Enabled.BindTo(history.CanUndo);
             redoButton.Enabled.BindTo(history.CanRedo);

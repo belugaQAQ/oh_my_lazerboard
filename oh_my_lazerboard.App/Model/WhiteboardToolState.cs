@@ -31,6 +31,7 @@ namespace Whiteboard.App.Model
         public readonly BindableBool SmoothingEnabled = new BindableBool(true);
         public readonly BindableBool NibEnabled = new BindableBool(true);
         public readonly BindableBool DarkBoardMode = new BindableBool(false);
+        public readonly BindableBool MultiTouchEnabled = new BindableBool(false);
 
         public WhiteboardToolState()
         {

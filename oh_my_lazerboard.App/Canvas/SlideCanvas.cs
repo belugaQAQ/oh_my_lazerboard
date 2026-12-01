@@ -71,6 +71,7 @@ namespace Whiteboard.App.Canvas
         internal Func<TouchDownEvent, bool>? OnTouchDownIntercept { get; set; }
         internal Action<TouchMoveEvent>? OnTouchMoveIntercept { get; set; }
         internal Action<TouchUpEvent>? OnTouchUpIntercept { get; set; }
+        internal Func<Vector2, bool>? IsTouchBlockedByOverlay { get; set; }
 
         public SlideCanvas()
         {
@@ -250,13 +251,22 @@ namespace Whiteboard.App.Canvas
             primarySelectTouch = null;
         }
 
+        private bool hasActiveTouchSession()
+            => touchDrawSessions.Count > 0 || touchEraseSessions.Count > 0 || primarySelectTouch != null;
+
         protected override bool OnTouchDown(TouchDownEvent e)
         {
+            if (IsTouchBlockedByOverlay?.Invoke(e.ScreenSpaceTouchDownPosition) == true)
+                return false;
+
             if (OnTouchDownIntercept?.Invoke(e) == true)
                 return true;
 
             if (boundSlide == null)
                 return false;
+
+            if (!toolState.MultiTouchEnabled.Value && hasActiveTouchSession())
+                return true;
 
             Vector2 localPos = ToLocalSpace(e.ScreenSpaceTouchDownPosition);
 
